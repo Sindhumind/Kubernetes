@@ -17,7 +17,7 @@ spec:
             matchExpressions:
               - key: app
                 operator: In
-                values: ["service-x", "service-y"]
+                values: ["service-x", "service-y", "service-z"]
       ports:
         - protocol: TCP
           port: 5432
