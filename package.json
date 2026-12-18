@@ -1,0 +1,15 @@
+{
+  "name": "image-pipeline-monorepo",
+  "private": true,
+  "scripts": {
+    "build:all": "pnpm -r run build",
+    "prisma:generate": "pnpm -r exec prisma generate",
+    "docker:build": "docker build -f service-x/Dockerfile -t service-x:1.0 . && docker build -f service-y/Dockerfile -t service-y:1.0 . && docker build -f service-z/Dockerfile -t service-z:1.0 ."
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "prisma": "6.19.3",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}
