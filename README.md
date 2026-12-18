@@ -33,6 +33,10 @@ Client ---> NGINX Ingress -+                                            v       
 
 ```text
 Kubernetes/
+├── pnpm-workspace.yaml         # Links service-x, service-y, and service-z in a pnpm monorepo
+├── package.json                # Shared devDependencies & root build scripts
+├── tsconfig.base.json          # Shared TypeScript compiler configuration
+├── .dockerignore               # Excludes node_modules, dist, and logs from Docker contexts
 ├── service-x/                  # API Gateway & Image Upload Microservice
 ├── service-y/                  # Async Image Processing Worker Microservice
 ├── service-z/                  # Analytics & Prometheus Metrics Microservice
@@ -69,17 +73,18 @@ Kubernetes workloads depend on foundational objects existing before pods start:
 ### Prerequisites
 - Windows with VS Code (PowerShell terminal)
 - Docker Desktop
-- `kind` and `kubectl`
+- `pnpm`, `kind`, and `kubectl`
 
-### 1. Create Kind Cluster & Build/Load Docker Images
+### 1. Install Workspace Dependencies, Build Docker Images & Load into Kind
 ```powershell
+# Install shared pnpm workspace dependencies
+pnpm install
+
 # Create the local Kubernetes cluster
 kind create cluster --name image-pipeline
 
-# Build Docker images for all three microservices
-docker build -t service-x:1.0 ./service-x
-docker build -t service-y:1.0 ./service-y
-docker build -t service-z:1.0 ./service-z
+# Build Docker images from the root context (includes tsconfig.base.json)
+pnpm run docker:build
 
 # Load images into the Kind cluster
 kind load docker-image service-x:1.0 --name image-pipeline
@@ -94,7 +99,7 @@ kubectl apply -f https://githubusercontent.com
 
 # Install Kubernetes Metrics Server (required for HPA CPU metrics)
 kubectl apply -f https://github.com
-kubectl patch deployment metrics-server -n kube-system --type='json' \
+kubectl patch deployment metrics-server -n kube-system --type='json' `
   -p='[{"op": "add", "path": "/spec/template/spec/containers/0/args/-", "value": "--kubelet-insecure-tls"}]'
 ```
 
@@ -150,18 +155,18 @@ All external traffic enters through NGINX Ingress at **`http://localhost:8080`**
 | `GET` | `/files/:filename` | `service-x-svc:3000` | Download the processed output image |
 | `GET` | `/analytics` | `service-z-svc:3002` | View aggregated upload counts, failure counts, and average latency per operation |
 
-### Example Test Commands
+### Example Test Commands (PowerShell)
 ```powershell
 # 1. Upload an image for processing
-curl -s -X POST "http://localhost:8080/upload" \
-  -F "image=@sample.png" \
+curl.exe -s -X POST "http://localhost:8080/upload" `
+  -F "image=@sample.png" `
   -F "operation=resize"
 
 # 2. Check job status
-curl -s "http://localhost:8080/status/<jobId>"
+curl.exe -s "http://localhost:8080/status/<jobId>"
 
 # 3. Query real-time pipeline analytics from Service Z
-curl -s "http://localhost:8080/analytics"
+curl.exe -s "http://localhost:8080/analytics"
 ```
 
 ---
@@ -172,5 +177,3 @@ curl -s "http://localhost:8080/analytics"
    - Sign in with `admin` / `admin` (or your configured secret password).
    - Navigate to **Dashboards → New → Import** and upload `grafana-dashboard.json`.
    - Monitors **Total Uploads Processed**, **Failed Uploads**, **Avg Processing Latency**, **Active Service-Y Worker Pods**, **Pod CPU Usage**, and **Pod Memory Usage**.
-2. **HPA Load Testing (`2 -> 10` Replicas):**
-   - Under concurrent image upload bursts, `service-y` CPU utilization exceeds the `70%` target threshold, automatically scaling worker pods from `2` up to `10` replicas with zero dropped jobs, then scaling back down after the load subsides.
