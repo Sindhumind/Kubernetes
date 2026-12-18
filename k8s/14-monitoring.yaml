@@ -121,8 +121,9 @@ data:
     datasources:
       - name: Prometheus
         type: prometheus
+        uid: prometheus
         access: proxy
-        url: http://cluster.local
+        url: http://prometheus-svc:9090
         isDefault: true
 ---
 apiVersion: apps/v1
