@@ -10,3 +10,10 @@ data/
 Thumbs.db
 
 *.log
+
+*.backup.*
+sample.json
+heavy-sample.json
+result.png
+output.png
+test.png

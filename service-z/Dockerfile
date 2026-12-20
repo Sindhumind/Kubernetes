@@ -13,5 +13,9 @@ COPY service-z/src ./src
 
 RUN pnpm exec prisma generate && pnpm exec tsc
 
+RUN chown -R node:node /app
+USER node
+
 EXPOSE 3002
 CMD ["node", "dist/index.js"]
+

@@ -16,4 +16,8 @@ model Job {
   error       String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@index([status])
+  @@index([operation])
+  @@index([createdAt])
 }

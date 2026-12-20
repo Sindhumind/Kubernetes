@@ -13,6 +13,8 @@ spec:
       labels:
         app: service-y
     spec:
+      securityContext:
+        fsGroup: 1000
       containers:
         - name: service-y
           image: service-y:2.0
@@ -66,3 +68,4 @@ spec:
   ports:
     - port: 3001
       targetPort: 3001
+
